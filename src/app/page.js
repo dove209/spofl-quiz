@@ -1,9 +1,9 @@
-import QuizApp from '@/components/QuizApp';
+import PremiumQuiz from '@/components/PremiumQuiz';
 
 export default function Home() {
   return (
-    <main style={{ minHeight: '100vh', backgroundColor: '#F3F4F6', padding: '20px' }}>
-      <QuizApp />
+    <main>
+      <PremiumQuiz />
     </main>
   );
 }
