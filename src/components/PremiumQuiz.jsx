@@ -14,7 +14,6 @@ const MainContainer = styled.div`
   font-family: "Poppins", -apple-system, sans-serif;
 `;
 
-// motion.div에 styled를 입힐 수 있습니다!
 const Card = styled(motion.div)`
   max-width: 650px;
   width: 100%;
@@ -31,7 +30,7 @@ const Card = styled(motion.div)`
 `;
 
 const Title = styled.h2`
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 800;
   text-align: center;
   margin-bottom: 40px;
@@ -47,11 +46,10 @@ const OptionsGrid = styled.div`
   margin-bottom: 50px;
 `;
 
-// transient prop ($isSelected)을 사용하여 DOM 요소에 커스텀 속성이 전달되는 것을 방지합니다.
 const OptionButton = styled(motion.button)`
   padding: 20px;
   border-radius: 20px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -81,7 +79,6 @@ const NavButton = styled.button`
   cursor: pointer;
   transition: all 0.3s ease;
   
-  // props에 따른 스타일 변화
   background: ${({ $isNext }) => ($isNext ? '#667eea' : '#E5E7EB')};
   color: ${({ $isNext }) => ($isNext ? 'white' : '#4B5563')};
   opacity: ${({ disabled }) => (disabled ? 0.5 : 1)};
@@ -97,14 +94,15 @@ const ProgressContainer = styled.div`
   width: 100%;
 `;
 
+// 💡 스텝이 10개로 늘어났으므로 크기를 살짝 줄였습니다. (40px -> 32px)
 const StepIcon = styled(motion.div)`
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 800;
   
   background-color: ${({ $isActive }) => ($isActive ? 'white' : 'rgba(255, 255, 255, 0.9)')};
@@ -114,11 +112,18 @@ const StepIcon = styled(motion.div)`
   box-shadow: ${({ $isCurrent }) => ($isCurrent ? '0 0 15px rgba(0, 242, 254, 0.5)' : 'none')};
 `;
 
-// --- 데이터 및 애니메이션 설정 ---
+// --- 데이터 10개로 확장 ---
 const quizData = [
   { id: 1, title: '당신의 완벽한 몰입 공간은?', options: ['☕ 잔잔한 카페', '🌲 푸른 자연 속', '🛏️ 내방 침대 위', '🏙️ 활기찬 도심'] },
   { id: 2, title: '선호하는 프로젝트 스타일은?', options: ['✨ 깔끔한 미니멀', '💥 화려한 역동적', '📊 데이터 중심', '👤 사용자 경험'] },
   { id: 3, title: '당신의 핵심 목표는 무엇인가요?', options: ['🚀 빠른 결과', '📈 장기적 성장', '💡 창의적 표현', '📚 새로운 지식'] },
+  { id: 4, title: '스트레스를 푸는 나만의 방법은?', options: ['🏃‍♂️ 땀 흘리며 운동', '🎮 게임/영화 몰입', '🗣️ 친구들과 수다', '🧘‍♂️ 조용한 명상'] },
+  { id: 5, title: '팀 프로젝트에서 내가 맡고 싶은 역할은?', options: ['👑 방향을 잡는 리더', '💡 아이디어 뱅크', '🛠️ 묵묵한 실무자', '🤝 분위기 메이커'] },
+  { id: 6, title: '일하다 막혔을 때 나의 대처법은?', options: ['🔍 구글링 무한 반복', '🚶‍♂️ 잠깐 산책 다녀오기', '🙋‍♂️ 동료에게 질문하기', '☕ 커피 한 잔 리프레시'] },
+  { id: 7, title: '새로운 기술을 배울 때 선호하는 방식은?', options: ['📖 공식 문서 정독', '▶️ 유튜브 튜토리얼 시청', '💻 일단 부딪혀보기', '🧑‍🏫 전문가에게 묻기'] },
+  { id: 8, title: '나에게 가장 큰 동기부여가 되는 것은?', options: ['💰 두둑한 보상', '🏆 인정과 칭찬', '🌱 개인적인 성장', '❤️ 의미 있는 일'] },
+  { id: 9, title: '주말에 선호하는 휴식 방식은?', options: ['🏕️ 밖으로 나가기', '🏠 집콕하며 뒹굴기', '🎨 취미 생활 즐기기', '🧑‍🤝‍🧑 사람들과 어울리기'] },
+  { id: 10, title: '최종적으로 꿈꾸는 나의 모습은?', options: ['🌟 업계 최고 전문가', '🏖️ 자유로운 디지털 노마드', '🏢 안정적인 리더', '🚀 성공한 창업가'] },
 ];
 
 const pageTransition = {
@@ -149,7 +154,8 @@ export default function PremiumQuiz() {
   const handlePrevious = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
-      setSelectedOption(null);
+      // 이전으로 돌아갈 때, 기존에 선택했던 답변을 유지하려면 아래 로직 사용
+      setSelectedOption(answers[quizData[currentStep - 1].id] || null);
     }
   };
 
@@ -160,33 +166,35 @@ export default function PremiumQuiz() {
       <Card initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
         
         {/* 스텝 프로그레스바 */}
-        <ProgressContainer>
-          <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '4px', backgroundColor: 'rgba(102, 126, 234, 0.15)', transform: 'translateY(-50%)', borderRadius: '2px', zIndex: 0 }} />
-          <motion.div
-            style={{ position: 'absolute', top: '50%', left: 0, height: '4px', background: 'linear-gradient(90deg, #667eea 0%, #00f2fe 100%)', transform: 'translateY(-50%)', borderRadius: '2px', zIndex: 1, transformOrigin: 'left' }}
-            animate={{ width: `${(currentStep / (totalSteps - 1)) * 100}%` }}
-            transition={{ duration: 0.6, ease: 'easeInOut' }}
-          />
-          {quizData.map((_, index) => {
-            const isActive = index <= currentStep;
-            const isCompleted = index < currentStep;
-            const isCurrent = index === currentStep;
+        {currentStep < totalSteps && (
+          <ProgressContainer>
+            <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '4px', backgroundColor: 'rgba(102, 126, 234, 0.15)', transform: 'translateY(-50%)', borderRadius: '2px', zIndex: 0 }} />
+            <motion.div
+              style={{ position: 'absolute', top: '50%', left: 0, height: '4px', background: 'linear-gradient(90deg, #667eea 0%, #00f2fe 100%)', transform: 'translateY(-50%)', borderRadius: '2px', zIndex: 1, transformOrigin: 'left' }}
+              animate={{ width: `${(currentStep / (totalSteps - 1)) * 100}%` }}
+              transition={{ duration: 0.6, ease: 'easeInOut' }}
+            />
+            {quizData.map((_, index) => {
+              const isActive = index <= currentStep;
+              const isCompleted = index < currentStep;
+              const isCurrent = index === currentStep;
 
-            return (
-              <div key={index} style={{ display: 'flex', flex: 1, justifyContent: 'center', position: 'relative', zIndex: 2 }}>
-                <StepIcon
-                  $isActive={isActive}
-                  $isCurrent={isCurrent}
-                  $isCompleted={isCompleted}
-                  animate={{ scale: isCurrent ? 1.15 : 1 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                >
-                  {isCompleted ? '✓' : index + 1}
-                </StepIcon>
-              </div>
-            );
-          })}
-        </ProgressContainer>
+              return (
+                <div key={index} style={{ display: 'flex', flex: 1, justifyContent: 'center', position: 'relative', zIndex: 2 }}>
+                  <StepIcon
+                    $isActive={isActive}
+                    $isCurrent={isCurrent}
+                    $isCompleted={isCompleted}
+                    animate={{ scale: isCurrent ? 1.15 : 1 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    {isCompleted ? '✓' : index + 1}
+                  </StepIcon>
+                </div>
+              );
+            })}
+          </ProgressContainer>
+        )}
 
         {/* 화면 전환 영역 */}
         <div style={{ position: 'relative', flex: 1 }}>
@@ -224,10 +232,12 @@ export default function PremiumQuiz() {
                     <div style={{ fontSize: '80px', marginBottom: '30px', transform: 'rotate(10deg)' }}>🥳🎉</div>
                     <Title style={{ fontSize: '40px' }}>완벽 분석!</Title>
                     <p style={{ fontSize: '18px', lineHeight: '1.8', color: '#4B5563', marginBottom: '50px' }}>
-                      수고하셨습니다! 당신의 취향과 목표를 기반으로<br />
+                      수고하셨습니다! 총 10개의 질문을 통해 당신의 취향과 목표를 기반으로<br />
                       가장 잘 어울리는 스타일을 정리했습니다.
                     </p>
-                    <NavButton $isNext onClick={() => { setCurrentStep(0); setAnswers({}); }} style={{ padding: '16px 48px' }}>
+                    {/* 개발자 확인용: 최종 선택된 답변들 콘솔에 출력하거나 화면에 보여줄 수 있습니다 */}
+                    {/* <pre style={{textAlign: 'left', background: '#f4f4f4', padding: '10px'}}>{JSON.stringify(answers, null, 2)}</pre> */}
+                    <NavButton $isNext onClick={() => { setCurrentStep(0); setAnswers({}); setSelectedOption(null); }} style={{ padding: '16px 48px' }}>
                       다시 하기
                     </NavButton>
                   </motion.div>
