@@ -27,6 +27,7 @@ const Card = styled(motion.div)`
   flex-direction: column;
   position: relative;
   overflow: hidden;
+  height: 540px;
 `;
 
 const Title = styled.h2`
@@ -61,6 +62,9 @@ const OptionButton = styled(motion.button)`
   border: 2px solid ${({ $isSelected }) => ($isSelected ? '#667eea' : 'rgba(229, 231, 235, 0.5)')};
   color: ${({ $isSelected }) => ($isSelected ? '#764ba2' : '#1f2937')};
   box-shadow: ${({ $isSelected }) => ($isSelected ? '0 8px 20px rgba(102, 126, 234, 0.15)' : 'none')};
+  
+  /* 비활성화 상태(넘어가는 중)일 때 클릭 방지 처리 */
+  pointer-events: ${({ disabled }) => (disabled ? 'none' : 'auto')};
 `;
 
 const NavContainer = styled.div`
@@ -94,7 +98,6 @@ const ProgressContainer = styled.div`
   width: 100%;
 `;
 
-// 💡 스텝이 10개로 늘어났으므로 크기를 살짝 줄였습니다. (40px -> 32px)
 const StepIcon = styled(motion.div)`
   width: 32px;
   height: 32px;
@@ -112,7 +115,7 @@ const StepIcon = styled(motion.div)`
   box-shadow: ${({ $isCurrent }) => ($isCurrent ? '0 0 15px rgba(0, 242, 254, 0.5)' : 'none')};
 `;
 
-// --- 데이터 10개로 확장 ---
+// --- 데이터 10개 ---
 const quizData = [
   { id: 1, title: '당신의 완벽한 몰입 공간은?', options: ['☕ 잔잔한 카페', '🌲 푸른 자연 속', '🛏️ 내방 침대 위', '🏙️ 활기찬 도심'] },
   { id: 2, title: '선호하는 프로젝트 스타일은?', options: ['✨ 깔끔한 미니멀', '💥 화려한 역동적', '📊 데이터 중심', '👤 사용자 경험'] },
@@ -137,24 +140,34 @@ export default function PremiumQuiz() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [selectedOption, setSelectedOption] = useState(null);
+  const [isTransitioning, setIsTransitioning] = useState(false); // 중복 클릭 방지용 상태
   
   const totalSteps = quizData.length;
 
-  const handleNext = () => {
-    if (!selectedOption) return;
-    setAnswers({ ...answers, [quizData[currentStep].id]: selectedOption });
-    if (currentStep < totalSteps - 1) {
-      setCurrentStep(currentStep + 1);
-      setSelectedOption(null);
-    } else {
-      setCurrentStep(totalSteps);
-    }
+  const handleOptionSelect = (option) => {
+    if (isTransitioning) return; // 이미 넘어가는 중이면 무시
+    
+    setSelectedOption(option);
+    setIsTransitioning(true);
+
+    // 0.3초(300ms) 대기 후 다음 단계로 자동 전환 (시각적 피드백 제공)
+    setTimeout(() => {
+      setAnswers((prev) => ({ ...prev, [quizData[currentStep].id]: option }));
+      
+      if (currentStep < totalSteps - 1) {
+        setCurrentStep((prev) => prev + 1);
+        setSelectedOption(null);
+      } else {
+        setCurrentStep(totalSteps);
+      }
+      setIsTransitioning(false);
+    }, 300);
   };
 
   const handlePrevious = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
-      // 이전으로 돌아갈 때, 기존에 선택했던 답변을 유지하려면 아래 로직 사용
+      // 이전으로 돌아갈 때 선택했던 답변 불러오기
       setSelectedOption(answers[quizData[currentStep - 1].id] || null);
     }
   };
@@ -207,10 +220,11 @@ export default function PremiumQuiz() {
                     {currentStepData.options.map((option, index) => (
                       <OptionButton
                         key={index}
-                        onClick={() => setSelectedOption(option)}
+                        onClick={() => handleOptionSelect(option)}
                         $isSelected={selectedOption === option}
-                        whileHover={{ scale: 1.03, boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
-                        whileTap={{ scale: 0.98 }}
+                        disabled={isTransitioning}
+                        whileHover={!isTransitioning ? { scale: 1.03, boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' } : {}}
+                        whileTap={!isTransitioning ? { scale: 0.98 } : {}}
                       >
                         {option}
                       </OptionButton>
@@ -221,9 +235,7 @@ export default function PremiumQuiz() {
                     {currentStep > 0 && (
                       <NavButton onClick={handlePrevious}>&larr; 이전</NavButton>
                     )}
-                    <NavButton $isNext disabled={!selectedOption} onClick={handleNext}>
-                      {currentStep === totalSteps - 1 ? '결과 보기' : '다음'}
-                    </NavButton>
+                    {/* 다음 버튼이 삭제되었습니다 */}
                   </NavContainer>
                 </>
               ) : (
@@ -235,8 +247,6 @@ export default function PremiumQuiz() {
                       수고하셨습니다! 총 10개의 질문을 통해 당신의 취향과 목표를 기반으로<br />
                       가장 잘 어울리는 스타일을 정리했습니다.
                     </p>
-                    {/* 개발자 확인용: 최종 선택된 답변들 콘솔에 출력하거나 화면에 보여줄 수 있습니다 */}
-                    {/* <pre style={{textAlign: 'left', background: '#f4f4f4', padding: '10px'}}>{JSON.stringify(answers, null, 2)}</pre> */}
                     <NavButton $isNext onClick={() => { setCurrentStep(0); setAnswers({}); setSelectedOption(null); }} style={{ padding: '16px 48px' }}>
                       다시 하기
                     </NavButton>
